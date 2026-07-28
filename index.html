@@ -59,7 +59,7 @@
   /* ---- table ---- */
   .tablecard{margin-top:22px; overflow:hidden}
   .tablescroll{overflow-x:auto}
-  table{width:100%; border-collapse:collapse; min-width:640px}
+  table{width:100%; border-collapse:collapse; min-width:760px}
   thead th{background:var(--blue); color:#fff; font-size:12px; font-weight:600;
            padding:11px 10px; text-align:center; letter-spacing:.3px}
   thead th:first-child{text-align:left}
@@ -79,6 +79,10 @@
   td.note input{width:100%; padding:7px 9px; font-size:13px; border:1px solid var(--line);
                 border-radius:7px; background:#fff; font-family:inherit}
   td.note input:focus{outline:none; border-color:var(--purple)}
+  td.date{width:158px}
+  td.date input{width:100%; padding:6px 9px; font-size:13px; border:1px solid var(--line);
+                border-radius:7px; background:#fff; font-family:inherit; color:var(--ink)}
+  td.date input:focus{outline:none; border-color:var(--purple); box-shadow:0 0 0 3px rgba(91,43,130,.14)}
 
   /* ---- tally ---- */
   .tally{display:flex; gap:14px; flex-wrap:wrap; margin-top:20px}
@@ -193,6 +197,7 @@
             <th>Min days</th>
             <th>Max days</th>
             <th>Your plan</th>
+            <th>Est. start date</th>
             <th>Notes</th>
           </tr>
         </thead>
@@ -356,6 +361,7 @@ function buildTable(){
       <td class="center minmax" data-min>${overhead?"—":""}</td>
       <td class="center minmax" data-max>${overhead?"—":""}</td>
       <td class="plan"><input type="number" min="0" max="200" inputmode="numeric" data-plan></td>
+      <td class="date"><input type="date" data-date></td>
       <td class="note"><input type="text" placeholder="optional" data-note></td>`;
     tbody.appendChild(tr);
 
@@ -364,7 +370,9 @@ function buildTable(){
     rows.push({label, lo, hi, overhead,
                minCell:tr.querySelector("[data-min]"),
                maxCell:tr.querySelector("[data-max]"),
-               planInput, noteInput:tr.querySelector("[data-note]")});
+               planInput,
+               dateInput:tr.querySelector("[data-date]"),
+               noteInput:tr.querySelector("[data-note]")});
   });
   recalc();
 }
@@ -438,6 +446,14 @@ function validate(){
   return "";
 }
 
+/* ---- format an <input type=date> value (YYYY-MM-DD) as M/D/YYYY ---- */
+function fmtDate(v){
+  if(!v) return "";
+  const p = v.split("-");
+  if(p.length !== 3) return v;
+  return `${+p[1]}/${+p[2]}/${p[0]}`;
+}
+
 /* ---- build the CSV the teacher downloads ---- */
 function buildCSV(){
   const subj = $("subject").value;
@@ -457,18 +473,19 @@ function buildCSV(){
   out.push([q("Email"),q(email)].join(","));
   out.push([q("Total available teaching days"),total].join(","));
   out.push("");
-  out.push(["Unit","Exam weight","Min days","Max days","Your plan","Notes"].map(q).join(","));
+  out.push(["Unit","Exam weight","Min days","Max days","Your plan","Est. start date","Notes"].map(q).join(","));
   rows.forEach(r=>{
     const weight = r.overhead? "" : `${Math.round(r.lo*100)}-${Math.round(r.hi*100)}%`;
     const mn = r.overhead? "" : Math.round(r.lo*total);
     const mx = r.overhead? "" : Math.round(r.hi*total);
     const plan = r.planInput.value||"";
+    const startDate = fmtDate(r.dateInput.value);
     const note = r.noteInput.value||"";
-    out.push([r.label,weight,mn,mx,plan,note].map(q).join(","));
+    out.push([r.label,weight,mn,mx,plan,startDate,note].map(q).join(","));
   });
   out.push("");
-  out.push([q("Total planned"),"","","",planned].join(","));
-  out.push([q("Days remaining"),"","","",total-planned].join(","));
+  out.push([q("Total planned"),"","","",planned,"",""].join(","));
+  out.push([q("Days remaining"),"","","",total-planned,"",""].join(","));
   return out.join("\r\n");
 }
 
@@ -478,7 +495,13 @@ function buildPlanText(){
   let parts = [];
   rows.forEach(r=>{
     const v = r.planInput.value;
-    if(v){ let s = `${r.label}: ${v}d`; if(r.noteInput.value) s+=` (${r.noteInput.value})`; parts.push(s); }
+    if(v){
+      let s = `${r.label}: ${v}d`;
+      const d = fmtDate(r.dateInput.value);
+      if(d) s += ` starts ${d}`;
+      if(r.noteInput.value) s += ` (${r.noteInput.value})`;
+      parts.push(s);
+    }
   });
   let planned = 0; rows.forEach(r=>planned += parseInt(r.planInput.value)||0);
   const modeLabel = MODE_LABEL[$("schedule").value] || "Year-long";
@@ -496,15 +519,15 @@ function buildWorkbook(){
   let planned = 0; rows.forEach(r=>planned += parseInt(r.planInput.value)||0);
 
   const aoa = [
-    ["AP Science Pacing Guide","","","","",""],           // 0 title
-    ["Course", subj,"","","",""],                          // 1
-    ["Schedule", modeLabel,"","","",""],                   // 2
-    ["Teacher", teacher,"","","",""],                      // 3
-    ["School", school,"","","",""],                        // 4
-    ["Email", email,"","","",""],                          // 5
-    ["Total available teaching days", total,"","","",""],  // 6
-    ["","","","","",""],                                   // 7 spacer
-    ["Unit","Exam weight","Min days","Max days","Your plan","Notes"] // 8 header
+    ["AP Science Pacing Guide","","","","","",""],           // 0 title
+    ["Course", subj,"","","","",""],                          // 1
+    ["Schedule", modeLabel,"","","","",""],                   // 2
+    ["Teacher", teacher,"","","","",""],                      // 3
+    ["School", school,"","","","",""],                        // 4
+    ["Email", email,"","","","",""],                          // 5
+    ["Total available teaching days", total,"","","","",""],  // 6
+    ["","","","","","",""],                                   // 7 spacer
+    ["Unit","Exam weight","Min days","Max days","Your plan","Est. start date","Notes"] // 8 header
   ];
   const firstDataRow = aoa.length;
   rows.forEach(r=>{
@@ -512,15 +535,15 @@ function buildWorkbook(){
     const mn = r.overhead ? "" : Math.round(r.lo*total);
     const mx = r.overhead ? "" : Math.round(r.hi*total);
     const plan = r.planInput.value==="" ? "" : (parseInt(r.planInput.value)||0);
-    aoa.push([r.label, weight, mn, mx, plan, r.noteInput.value||""]);
+    aoa.push([r.label, weight, mn, mx, plan, fmtDate(r.dateInput.value), r.noteInput.value||""]);
   });
-  aoa.push(["","","","","",""]);
-  const plannedRow = aoa.length;   aoa.push(["Total planned","","","", planned, ""]);
-  const remainingRow = aoa.length; aoa.push(["Days remaining","","","", total-planned, ""]);
+  aoa.push(["","","","","","",""]);
+  const plannedRow = aoa.length;   aoa.push(["Total planned","","","", planned, "",""]);
+  const remainingRow = aoa.length; aoa.push(["Days remaining","","","", total-planned, "",""]);
 
   const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws["!cols"] = [{wch:42},{wch:12},{wch:10},{wch:10},{wch:11},{wch:30}];
-  ws["!merges"] = [{s:{r:0,c:0},e:{r:0,c:5}}];
+  ws["!cols"] = [{wch:42},{wch:12},{wch:10},{wch:10},{wch:11},{wch:15},{wch:30}];
+  ws["!merges"] = [{s:{r:0,c:0},e:{r:0,c:6}}];
 
   const PURPLE="5B2B82", BLUE="2E5EAA", GREEN="E4F3E4", GREENINK="2E7D32",
         GREY="F6F5F8", WHITE="FFFFFF", INK="20222A", LINE="E3E0EA";
@@ -533,14 +556,14 @@ function buildWorkbook(){
                        fill:{fgColor:{rgb:PURPLE}},
                        alignment:{horizontal:"left",vertical:"center"}};
   for(let r=1;r<=6;r++){ const c0=S(r,0); if(c0) c0.s={font:{bold:true,color:{rgb:INK}}}; }
-  for(let c=0;c<6;c++){ const h=S(8,c); if(h) h.s={font:{bold:true,color:{rgb:WHITE}},
+  for(let c=0;c<7;c++){ const h=S(8,c); if(h) h.s={font:{bold:true,color:{rgb:WHITE}},
                         fill:{fgColor:{rgb:BLUE}},
                         alignment:{horizontal:c===0?"left":"center",vertical:"center"},border}; }
   rows.forEach((r,i)=>{
     const rr = firstDataRow+i;
-    for(let c=0;c<6;c++){
+    for(let c=0;c<7;c++){
       const cell=S(rr,c); if(!cell) continue;
-      const st={border, alignment:{horizontal:(c>=1&&c<=4)?"center":"left",vertical:"center",wrapText:c===5}};
+      const st={border, alignment:{horizontal:(c>=1&&c<=5)?"center":"left",vertical:"center",wrapText:c===6}};
       if(r.overhead){ st.fill={fgColor:{rgb:GREY}}; if(c===0) st.font={bold:true,color:{rgb:PURPLE}}; }
       else if(c===0){ st.font={bold:true,color:{rgb:INK}}; }
       if(c===4){ st.fill={fgColor:{rgb:GREEN}}; }   // green "Your plan" column
