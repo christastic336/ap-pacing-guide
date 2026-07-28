@@ -221,6 +221,8 @@
   </footer>
 </div>
 
+<!-- xlsx-js-style: writes real, styled .xlsx entirely in the browser (no server) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
 <script>
 /* ============================================================
    CED DATA — identical logic to the spreadsheet.
@@ -483,16 +485,98 @@ function buildPlanText(){
   return `SCHEDULE: ${modeLabel}\nTOTAL DAYS: ${total} | PLANNED: ${planned} | REMAINING: ${total-planned}\n` + parts.join("\n");
 }
 
+/* ---- build a branded, editable .xlsx workbook (xlsx-js-style) ---- */
+function buildWorkbook(){
+  const subj = $("subject").value;
+  const total = parseInt($("totalDays").value)||0;
+  const teacher = $("teacher").value.trim();
+  const school = $("school").value.trim();
+  const email = $("email").value.trim();
+  const modeLabel = MODE_LABEL[$("schedule").value] || "Year-long";
+  let planned = 0; rows.forEach(r=>planned += parseInt(r.planInput.value)||0);
+
+  const aoa = [
+    ["AP Science Pacing Guide","","","","",""],           // 0 title
+    ["Course", subj,"","","",""],                          // 1
+    ["Schedule", modeLabel,"","","",""],                   // 2
+    ["Teacher", teacher,"","","",""],                      // 3
+    ["School", school,"","","",""],                        // 4
+    ["Email", email,"","","",""],                          // 5
+    ["Total available teaching days", total,"","","",""],  // 6
+    ["","","","","",""],                                   // 7 spacer
+    ["Unit","Exam weight","Min days","Max days","Your plan","Notes"] // 8 header
+  ];
+  const firstDataRow = aoa.length;
+  rows.forEach(r=>{
+    const weight = r.overhead ? "" : `${Math.round(r.lo*100)}–${Math.round(r.hi*100)}%`;
+    const mn = r.overhead ? "" : Math.round(r.lo*total);
+    const mx = r.overhead ? "" : Math.round(r.hi*total);
+    const plan = r.planInput.value==="" ? "" : (parseInt(r.planInput.value)||0);
+    aoa.push([r.label, weight, mn, mx, plan, r.noteInput.value||""]);
+  });
+  aoa.push(["","","","","",""]);
+  const plannedRow = aoa.length;   aoa.push(["Total planned","","","", planned, ""]);
+  const remainingRow = aoa.length; aoa.push(["Days remaining","","","", total-planned, ""]);
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws["!cols"] = [{wch:42},{wch:12},{wch:10},{wch:10},{wch:11},{wch:30}];
+  ws["!merges"] = [{s:{r:0,c:0},e:{r:0,c:5}}];
+
+  const PURPLE="5B2B82", BLUE="2E5EAA", GREEN="E4F3E4", GREENINK="2E7D32",
+        GREY="F6F5F8", WHITE="FFFFFF", INK="20222A", LINE="E3E0EA";
+  const thin = {style:"thin", color:{rgb:LINE}};
+  const border = {top:thin,bottom:thin,left:thin,right:thin};
+  const S = (r,c)=> ws[XLSX.utils.encode_cell({r,c})];
+
+  const title = S(0,0);
+  if(title) title.s = {font:{bold:true,sz:16,color:{rgb:WHITE}},
+                       fill:{fgColor:{rgb:PURPLE}},
+                       alignment:{horizontal:"left",vertical:"center"}};
+  for(let r=1;r<=6;r++){ const c0=S(r,0); if(c0) c0.s={font:{bold:true,color:{rgb:INK}}}; }
+  for(let c=0;c<6;c++){ const h=S(8,c); if(h) h.s={font:{bold:true,color:{rgb:WHITE}},
+                        fill:{fgColor:{rgb:BLUE}},
+                        alignment:{horizontal:c===0?"left":"center",vertical:"center"},border}; }
+  rows.forEach((r,i)=>{
+    const rr = firstDataRow+i;
+    for(let c=0;c<6;c++){
+      const cell=S(rr,c); if(!cell) continue;
+      const st={border, alignment:{horizontal:(c>=1&&c<=4)?"center":"left",vertical:"center",wrapText:c===5}};
+      if(r.overhead){ st.fill={fgColor:{rgb:GREY}}; if(c===0) st.font={bold:true,color:{rgb:PURPLE}}; }
+      else if(c===0){ st.font={bold:true,color:{rgb:INK}}; }
+      if(c===4){ st.fill={fgColor:{rgb:GREEN}}; }   // green "Your plan" column
+      cell.s=st;
+    }
+  });
+  [plannedRow,remainingRow].forEach(rr=>{
+    const a=S(rr,0); if(a) a.s={font:{bold:true,color:{rgb:INK}},border};
+    const v=S(rr,4); if(v) v.s={font:{bold:true,color:{rgb:GREENINK}},alignment:{horizontal:"center"},border};
+  });
+
+  const wb = XLSX.utils.book_new();
+  const sheetName = (subj.replace(/[^A-Za-z0-9 ]/g,"").trim().slice(0,28)) || "Pacing Guide";
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  return wb;
+}
+
 function download(){
   const err = validate();
   $("errMsg").textContent = err;
   if(err) return;
-  const subj = $("subject").value.replace(/[^A-Za-z0-9]+/g,"_");
+  const subjSafe = $("subject").value.replace(/[^A-Za-z0-9]+/g,"_");
+  const modeSafe = $("schedule").value || "year";
+  // Primary: real, styled, editable .xlsx
+  if(typeof XLSX !== "undefined" && XLSX.writeFile){
+    try{
+      XLSX.writeFile(buildWorkbook(), `Pacing_Guide_${subjSafe}_${modeSafe}.xlsx`);
+      return;
+    }catch(e){ /* fall through to CSV so the button never dead-ends */ }
+  }
+  // Fallback: CSV (only if the .xlsx library failed to load)
   const blob = new Blob([buildCSV()], {type:"text/csv;charset=utf-8;"});
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `Pacing_Guide_${subj}.csv`;
+  a.download = `Pacing_Guide_${subjSafe}.csv`;
   document.body.appendChild(a); a.click();
   document.body.removeChild(a); URL.revokeObjectURL(url);
 }
