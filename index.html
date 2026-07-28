@@ -137,7 +137,7 @@
       </div>
       <div class="field">
         <label for="teacher">Your name</label>
-        <input type="text" id="teacher" placeholder="First and last name" style="text-transform:none" autocomplete="name">
+        <input type="email" id="teacher" placeholder="First and last name" style="text-transform:none" autocomplete="name">
       </div>
     </div>
     <div class="row2">
@@ -152,8 +152,19 @@
         </select>
       </div>
       <div class="field">
+        <label for="schedule">How is it scheduled?</label>
+        <select id="schedule">
+          <option value="" selected disabled>Choose a schedule…</option>
+          <option value="year">Year-long</option>
+          <option value="sem1">Semester 1 only (fall)</option>
+          <option value="sem2">Semester 2 only (spring)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
         <label for="school">School (optional)</label>
-        <input type="text" id="school" placeholder="Your school name" style="text-transform:none">
+        <input type="email" id="school" placeholder="Your school name" style="text-transform:none">
       </div>
     </div>
   </section>
@@ -165,7 +176,7 @@
     <div class="daysbox">
       <label for="totalDays">Total available teaching days:</label>
       <input type="number" id="totalDays" min="1" max="200" value="170">
-      <span class="hint">A typical Kentucky calendar lands around 165–175 instructional days before you subtract interruptions.</span>
+      <span class="hint" id="daysHint">A typical Kentucky calendar lands around 165–175 instructional days before you subtract interruptions.</span>
     </div>
   </section>
 
@@ -284,12 +295,12 @@ const DATA = {
 const FORM_CONFIG = {
   formActionUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfv-JA1JMxMN17SDnqr19K0o6qNRDFSCYu4sHlP3BfbHFqYkg/viewform",   // .../viewform  (prefill link base)
   entry:{
-    teacher:"entry.1242036031",
-    email:"entry.1859851519",
-    school:"entry.560679316",
-    subject:"entry.1493269051",
-    totalDays:"entry.553965122",
-    plan:"entry.508447593"   // the full plan, submitted as one text block
+    teacher:"entry.1242036031",   // AAA — Your name
+    email:"entry.1859851519",     // BBB — Your email
+    school:"entry.560679316",     // CCC — School
+    subject:"entry.1493269051",   // DDD — Course
+    totalDays:"entry.553965122",  // EEE — Total teaching days
+    plan:"entry.508447593"        // FFF — Full plan text block
   }
 };
 
@@ -297,12 +308,40 @@ const FORM_CONFIG = {
 const $ = id => document.getElementById(id);
 let rows = [];   // {label, lo, hi, overhead, input}
 
+/* ---- schedule modes ----
+   year = full year-long layout (unchanged)
+   sem1 = fall-only: whole course compressed, ends at its exam, NO spring review
+   sem2 = spring-only: whole course compressed, carries Review + Post-Exam + final
+   Every mode keeps all instructional units and a Course Intro. */
+const DEFAULT_DAYS = { year:170, sem1:85, sem2:85 };
+const MODE_LABEL = { year:"Year-long", sem1:"Semester 1 only (fall)", sem2:"Semester 2 only (spring)" };
+const DAYS_HINT = {
+  year:"A typical Kentucky calendar lands around 165–175 instructional days before you subtract interruptions.",
+  sem1:"A single fall semester is roughly 80–90 instructional days before you subtract interruptions.",
+  sem2:"A single spring semester is roughly 80–90 instructional days before you subtract interruptions."
+};
+
+function rowsForMode(subj, mode){
+  const all = DATA[subj];
+  if(mode === "year" || !mode) return all.slice();
+  const intro  = all.find(r => /Intro/i.test(r[0]));
+  const units  = all.filter(r => r[1] !== null);            // instructional units only
+  const s1exam = all.find(r => /Semester 1 Exam/i.test(r[0]));
+  const review = all.find(r => /Review/i.test(r[0]));
+  const post   = all.find(r => /Post-Exam/i.test(r[0]));
+  const s2exam = all.find(r => /Semester 2 Exam/i.test(r[0]));
+  if(mode === "sem1") return [intro, ...units, s1exam].filter(Boolean);
+  if(mode === "sem2") return [intro, ...units, review, post, s2exam].filter(Boolean);
+  return all.slice();
+}
+
 function buildTable(){
   const subj = $("subject").value;
+  const mode = $("schedule").value || "year";
   const tbody = $("tbody");
   tbody.innerHTML = "";
   rows = [];
-  DATA[subj].forEach((r, i) => {
+  rowsForMode(subj, mode).forEach((r, i) => {
     const [label, lo, hi] = r;
     const overhead = lo === null;
     const tr = document.createElement("tr");
@@ -367,20 +406,32 @@ function recalc(){
   }
 }
 
-/* ---- reveal steps as they choose a subject ---- */
-$("subject").addEventListener("change", ()=>{
-  $("daysStep").style.display = "";
-  $("tableStep").style.display = "";
-  buildTable();
-  $("daysStep").scrollIntoView({behavior:"smooth", block:"start"});
-});
+/* ---- reveal steps once both course AND schedule are chosen ---- */
+function refreshFromSelection(scheduleChanged){
+  const subj = $("subject").value;
+  const mode = $("schedule").value;
+  if(scheduleChanged && mode){
+    $("totalDays").value = DEFAULT_DAYS[mode];
+    $("daysHint").textContent = DAYS_HINT[mode];
+  }
+  if(subj && mode){
+    $("daysStep").style.display = "";
+    $("tableStep").style.display = "";
+    buildTable();
+    $("daysStep").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+}
+$("subject").addEventListener("change", ()=>refreshFromSelection(false));
+$("schedule").addEventListener("change", ()=>refreshFromSelection(true));
 $("totalDays").addEventListener("input", recalc);
 
 /* ---- validation shared by both buttons ---- */
 function validate(){
   const email = $("email").value.trim();
   const subj = $("subject").value;
+  const mode = $("schedule").value;
   if(!subj){ return "Choose your course first."; }
+  if(!mode){ return "Choose year-long or a single semester first."; }
   if(!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ return "Enter a valid email so you get your copy."; }
   return "";
 }
@@ -398,6 +449,7 @@ function buildCSV(){
   let out = [];
   out.push([q("AP Science Pacing Guide"),"","","","",""].join(","));
   out.push([q("Course"),q(subj)].join(","));
+  out.push([q("Schedule"),q(MODE_LABEL[$("schedule").value]||"Year-long")].join(","));
   out.push([q("Teacher"),q(teacher)].join(","));
   out.push([q("School"),q(school)].join(","));
   out.push([q("Email"),q(email)].join(","));
@@ -427,7 +479,8 @@ function buildPlanText(){
     if(v){ let s = `${r.label}: ${v}d`; if(r.noteInput.value) s+=` (${r.noteInput.value})`; parts.push(s); }
   });
   let planned = 0; rows.forEach(r=>planned += parseInt(r.planInput.value)||0);
-  return `TOTAL DAYS: ${total} | PLANNED: ${planned} | REMAINING: ${total-planned}\n` + parts.join("\n");
+  const modeLabel = MODE_LABEL[$("schedule").value] || "Year-long";
+  return `SCHEDULE: ${modeLabel}\nTOTAL DAYS: ${total} | PLANNED: ${planned} | REMAINING: ${total-planned}\n` + parts.join("\n");
 }
 
 function download(){
@@ -448,10 +501,7 @@ function submitToForm(){
   const err = validate();
   $("errMsg").textContent = err;
   if(err) return;
-  const notWired = !FORM_CONFIG.formActionUrl
-    || FORM_CONFIG.formActionUrl.indexOf("PASTE") !== -1
-    || Object.values(FORM_CONFIG.entry).some(id => /0000000/.test(id));
-  if(notWired){
+  if(FORM_CONFIG.formActionUrl.indexOf("PASTE") === 0){
     $("errMsg").textContent = "The submit link isn't connected yet — download your copy and email it to your content manager for now.";
     return;
   }
