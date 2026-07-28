@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Science Pacing Guide · AdvanceKentucky</title>
+<style>
+  :root{
+    --purple:#5B2B82; --purple-dk:#432062; --gold:#F5A623; --gold-dk:#d98e0a;
+    --blue:#2E5EAA; --teal:#2AA8A8; --green:#2E7D32; --green-bg:#E4F3E4;
+    --red:#C0392B; --red-bg:#FBE8E6;
+    --ink:#20222A; --muted:#6b6f7a; --line:#e3e0ea; --paper:#faf9fc; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    color:var(--ink); background:var(--paper); line-height:1.5;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:0 20px 80px}
+
+  /* ---- header ---- */
+  header{
+    background:linear-gradient(135deg,var(--purple),var(--purple-dk));
+    color:#fff; padding:34px 0 30px; border-bottom:5px solid var(--gold);
+  }
+  header .wrap{padding-bottom:0}
+  .dots{display:flex; gap:7px; margin-bottom:14px}
+  .dots span{width:13px;height:13px;border-radius:50%}
+  .dots span:nth-child(1){background:#f3c98b}
+  .dots span:nth-child(2){background:#efb15f}
+  .dots span:nth-child(3){background:var(--gold)}
+  h1{margin:0; font-size:28px; font-weight:700; letter-spacing:-.3px}
+  .sub{margin:4px 0 0; color:#e6dcf0; font-size:15px}
+
+  /* ---- steps ---- */
+  .step{background:var(--card); border:1px solid var(--line); border-radius:14px;
+        margin-top:22px; padding:24px 26px; box-shadow:0 1px 3px rgba(40,20,70,.05)}
+  .step h2{margin:0 0 4px; font-size:13px; text-transform:uppercase; letter-spacing:1.2px; color:var(--purple)}
+  .step .lead{margin:0 0 18px; color:var(--muted); font-size:14px}
+
+  label{display:block; font-weight:600; font-size:14px; margin:0 0 6px}
+  .field{margin-bottom:18px}
+  .row2{display:flex; gap:18px; flex-wrap:wrap}
+  .row2 .field{flex:1; min-width:220px}
+  input[type=email],select,input[type=number]{
+    width:100%; padding:11px 13px; font-size:15px; font-family:inherit;
+    border:1.5px solid var(--line); border-radius:9px; background:#fff; color:var(--ink);
+  }
+  input:focus,select:focus{outline:none; border-color:var(--purple); box-shadow:0 0 0 3px rgba(91,43,130,.14)}
+
+  .daysbox{display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+           background:#fffdf4; border:1.5px solid #f3dfa6; border-radius:11px; padding:16px 18px}
+  .daysbox label{margin:0; font-size:15px}
+  .daysbox input{width:110px; text-align:center; font-size:20px; font-weight:700;
+                 background:#FFF2A8; border-color:#e9cf72}
+  .daysbox .hint{font-size:13px; color:var(--muted); flex:1; min-width:200px}
+
+  /* ---- table ---- */
+  .tablecard{margin-top:22px; overflow:hidden}
+  .tablescroll{overflow-x:auto}
+  table{width:100%; border-collapse:collapse; min-width:640px}
+  thead th{background:var(--blue); color:#fff; font-size:12px; font-weight:600;
+           padding:11px 10px; text-align:center; letter-spacing:.3px}
+  thead th:first-child{text-align:left}
+  tbody td{padding:9px 10px; border-bottom:1px solid var(--line); font-size:14px; vertical-align:middle}
+  tbody td:first-child{font-weight:600}
+  .unit td:first-child{color:var(--ink)}
+  .overhead{background:#f6f5f8}
+  .overhead td:first-child{color:var(--purple); font-weight:600}
+  .center{text-align:center}
+  .rng{color:var(--muted); font-variant-numeric:tabular-nums}
+  .minmax{font-weight:600; font-variant-numeric:tabular-nums}
+  td.plan{width:110px}
+  td.plan input{width:78px; text-align:center; padding:7px; font-size:15px; font-weight:600;
+                border:1.5px solid #bcdcbc; border-radius:7px; background:var(--green-bg)}
+  td.plan input:focus{border-color:var(--green); box-shadow:0 0 0 3px rgba(46,125,50,.15); background:#fff}
+  td.note{min-width:200px}
+  td.note input{width:100%; padding:7px 9px; font-size:13px; border:1px solid var(--line);
+                border-radius:7px; background:#fff; font-family:inherit}
+  td.note input:focus{outline:none; border-color:var(--purple)}
+
+  /* ---- tally ---- */
+  .tally{display:flex; gap:14px; flex-wrap:wrap; margin-top:20px}
+  .tcard{flex:1; min-width:150px; border-radius:12px; padding:15px 18px; border:1.5px solid var(--line); background:#fff}
+  .tcard .k{font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin:0}
+  .tcard .v{font-size:26px; font-weight:700; margin:3px 0 0; font-variant-numeric:tabular-nums}
+  .tcard.rem{transition:background .2s,border-color .2s}
+  .tcard.rem.ok{background:var(--green-bg); border-color:#9fce9f}
+  .tcard.rem.ok .v{color:var(--green)}
+  .tcard.rem.over{background:var(--red-bg); border-color:#e8a49c}
+  .tcard.rem.over .v{color:var(--red)}
+  .statusmsg{margin:14px 2px 0; font-size:14px; font-weight:600; min-height:20px}
+  .statusmsg.ok{color:var(--green)}
+  .statusmsg.over{color:var(--red)}
+  .statusmsg.idle{color:var(--muted); font-weight:500}
+
+  /* ---- actions ---- */
+  .actions{display:flex; gap:14px; flex-wrap:wrap; margin-top:26px; align-items:center}
+  .btn{border:none; border-radius:10px; padding:14px 22px; font-size:15px; font-weight:700;
+       font-family:inherit; cursor:pointer; transition:transform .05s, box-shadow .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--gold); color:#3a2a00; box-shadow:0 2px 0 var(--gold-dk)}
+  .btn-primary:hover{background:#ffb733}
+  .btn-ghost{background:#fff; color:var(--purple); border:1.5px solid var(--purple)}
+  .btn-ghost:hover{background:#f6f1fb}
+  .actions .note-inline{font-size:13px; color:var(--muted); flex-basis:100%; margin-top:2px}
+  .err{color:var(--red); font-weight:600; font-size:14px; margin-top:10px; min-height:18px}
+
+  footer{margin-top:40px; padding-top:20px; border-top:1px solid var(--line);
+         color:var(--muted); font-size:12px; text-align:center}
+  @media (max-width:560px){
+    h1{font-size:22px}
+    .step{padding:20px 16px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <h1>AP Science Pacing Guide</h1>
+    <p class="sub">AdvanceKentucky · Launch Day planning tool</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- STEP 1 -->
+  <section class="step">
+    <h2>Step 1 · Who &amp; what</h2>
+    <p class="lead">Tell us who you are and which course you're planning. We'll email your finished guide to this address and send a copy to your content manager.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="email">Your email</label>
+        <input type="email" id="email" placeholder="you@yourschool.org" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="teacher">Your name</label>
+        <input type="email" id="teacher" placeholder="First and last name" style="text-transform:none" autocomplete="name">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="subject">Course you teach</label>
+        <select id="subject">
+          <option value="" selected disabled>Choose your course…</option>
+          <option value="AP Biology">AP Biology</option>
+          <option value="AP Chemistry">AP Chemistry</option>
+          <option value="AP Environmental Science">AP Environmental Science</option>
+          <option value="AP Physics 1">AP Physics 1</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="school">School (optional)</label>
+        <input type="email" id="school" placeholder="Your school name" style="text-transform:none">
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step" id="daysStep" style="display:none">
+    <h2>Step 2 · Your real teaching days</h2>
+    <p class="lead">Start from your district calendar, then subtract every day you expect to lose — weather, pep rallies, field trips, testing windows, assemblies. Be honest; this is the number everything else is built on.</p>
+    <div class="daysbox">
+      <label for="totalDays">Total available teaching days:</label>
+      <input type="number" id="totalDays" min="1" max="200" value="170">
+      <span class="hint">A typical Kentucky calendar lands around 165–175 instructional days before you subtract interruptions.</span>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step tablecard" id="tableStep" style="display:none">
+    <h2>Step 3 · Build your plan</h2>
+    <p class="lead">The Min / Max columns are the College Board's recommended day ranges for each unit, scaled to your total. Enter your own plan in the green column — including the intro, exams, and review rows. Watch the Days Remaining card below.</p>
+    <div class="tablescroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Unit</th>
+            <th>Exam weight</th>
+            <th>Min days</th>
+            <th>Max days</th>
+            <th>Your plan</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="tally">
+      <div class="tcard"><p class="k">Total available</p><p class="v" id="tAvail">—</p></div>
+      <div class="tcard"><p class="k">Total planned</p><p class="v" id="tPlanned">0</p></div>
+      <div class="tcard rem ok" id="remCard"><p class="k">Days remaining</p><p class="v" id="tRemaining">0</p></div>
+    </div>
+    <p class="statusmsg idle" id="statusMsg">Enter your plan above and this will tell you whether it fits.</p>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="downloadBtn">Download my pacing guide</button>
+      <button class="btn btn-ghost" id="submitBtn">Send a copy to my content manager</button>
+      <p class="note-inline">Download saves a copy to your computer right now. The second button opens a short form with your numbers already filled in — just review and hit submit.</p>
+      <p class="err" id="errMsg"></p>
+    </div>
+  </section>
+
+  <footer>
+    CED exam weightings verified against the current College Board Course and Exam Descriptions.
+    Recommended ranges = unit exam-weight % × your total teaching days.
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   CED DATA — identical logic to the spreadsheet.
+   [label, lowPct, highPct]   null pct = non-instructional row
+   ============================================================ */
+const DATA = {
+  "AP Biology":[
+    ["Beginning / Course Intro",null,null],
+    ["1: Chemistry of Life",0.08,0.11],
+    ["2: Cell Structure and Function",0.10,0.13],
+    ["3: Cellular Energetics",0.12,0.16],
+    ["4: Cell Communication and Cell Cycle",0.10,0.15],
+    ["Semester 1 Exam",null,null],
+    ["5: Heredity",0.08,0.11],
+    ["6: Gene Expression and Regulation",0.12,0.16],
+    ["7: Natural Selection",0.13,0.20],
+    ["8: Ecology",0.10,0.15],
+    ["Review",null,null],
+    ["Post-Exam Unit",null,null],
+    ["Semester 2 Exam",null,null],
+  ],
+  "AP Chemistry":[
+    ["Beginning / Course Intro",null,null],
+    ["1: Atomic Structure and Properties",0.07,0.09],
+    ["2: Molecular and Ionic Compound Structure and Properties",0.07,0.09],
+    ["3: Intermolecular Forces and Properties",0.18,0.22],
+    ["4: Chemical Reactions",0.07,0.09],
+    ["Semester 1 Exam",null,null],
+    ["5: Kinetics",0.07,0.09],
+    ["6: Thermodynamics",0.07,0.09],
+    ["7: Equilibrium",0.07,0.09],
+    ["8: Acids and Bases",0.11,0.15],
+    ["9: Applications of Thermodynamics",0.07,0.09],
+    ["Review",null,null],
+    ["Post-Exam Unit",null,null],
+    ["Semester 2 Exam",null,null],
+  ],
+  "AP Environmental Science":[
+    ["Beginning / Course Intro",null,null],
+    ["1: The Living World: Ecosystems",0.06,0.08],
+    ["2: The Living World: Biodiversity",0.06,0.08],
+    ["3: Populations",0.10,0.15],
+    ["4: Earth Systems and Resources",0.10,0.15],
+    ["Semester 1 Exam",null,null],
+    ["5: Land and Water Use",0.10,0.15],
+    ["6: Energy Resources and Consumption",0.10,0.15],
+    ["7: Atmospheric Pollution",0.07,0.10],
+    ["8: Aquatic and Terrestrial Pollution",0.07,0.10],
+    ["9: Global Change",0.15,0.20],
+    ["Review",null,null],
+    ["Post-Exam Unit",null,null],
+    ["Semester 2 Exam",null,null],
+  ],
+  "AP Physics 1":[
+    ["Beginning / Course Intro",null,null],
+    ["1: Kinematics",0.10,0.15],
+    ["2: Force and Translational Dynamics",0.18,0.23],
+    ["3: Work, Energy, and Power",0.18,0.23],
+    ["4: Linear Momentum",0.10,0.15],
+    ["Semester 1 Exam",null,null],
+    ["5: Torque and Rotational Dynamics",0.10,0.15],
+    ["6: Energy and Momentum of Rotating Systems",0.10,0.15],
+    ["7: Oscillations",0.05,0.08],
+    ["8: Fluids",0.05,0.08],
+    ["Review",null,null],
+    ["Post-Exam Unit",null,null],
+    ["Semester 2 Exam",null,null],
+  ],
+};
+
+/* ====== CONFIG: paste your Google Form details here (see setup notes) ====== */
+const FORM_CONFIG = {
+  formActionUrl: "PASTE_FORM_URL_HERE",   // .../viewform  (prefill link base)
+  entry:{
+    teacher:"entry.0000000001",
+    email:"entry.0000000002",
+    school:"entry.0000000003",
+    subject:"entry.0000000004",
+    totalDays:"entry.0000000005",
+    plan:"entry.0000000006"   // the full plan, submitted as one text block
+  }
+};
+
+/* ============================================================ */
+const $ = id => document.getElementById(id);
+let rows = [];   // {label, lo, hi, overhead, input}
+
+function buildTable(){
+  const subj = $("subject").value;
+  const tbody = $("tbody");
+  tbody.innerHTML = "";
+  rows = [];
+  DATA[subj].forEach((r, i) => {
+    const [label, lo, hi] = r;
+    const overhead = lo === null;
+    const tr = document.createElement("tr");
+    tr.className = overhead ? "overhead" : "unit";
+
+    const weight = overhead ? "" : `${Math.round(lo*100)}–${Math.round(hi*100)}%`;
+    tr.innerHTML = `
+      <td>${label}</td>
+      <td class="center rng">${weight}</td>
+      <td class="center minmax" data-min>${overhead?"—":""}</td>
+      <td class="center minmax" data-max>${overhead?"—":""}</td>
+      <td class="plan"><input type="number" min="0" max="200" inputmode="numeric" data-plan></td>
+      <td class="note"><input type="text" placeholder="optional" data-note></td>`;
+    tbody.appendChild(tr);
+
+    const planInput = tr.querySelector("[data-plan]");
+    planInput.addEventListener("input", recalc);
+    rows.push({label, lo, hi, overhead,
+               minCell:tr.querySelector("[data-min]"),
+               maxCell:tr.querySelector("[data-max]"),
+               planInput, noteInput:tr.querySelector("[data-note]")});
+  });
+  recalc();
+}
+
+function recalc(){
+  const total = parseInt($("totalDays").value) || 0;
+  $("tAvail").textContent = total || "—";
+  let planned = 0;
+  rows.forEach(r=>{
+    if(!r.overhead){
+      r.minCell.textContent = Math.round(r.lo*total);
+      r.maxCell.textContent = Math.round(r.hi*total);
+    }
+    const v = parseInt(r.planInput.value) || 0;
+    planned += v;
+  });
+  $("tPlanned").textContent = planned;
+  const remaining = total - planned;
+  $("tRemaining").textContent = remaining;
+
+  const card = $("remCard");
+  const msg = $("statusMsg");
+  card.classList.remove("ok","over");
+  msg.classList.remove("ok","over","idle");
+  if(planned === 0){
+    card.classList.add("ok");
+    msg.className = "statusmsg idle";
+    msg.textContent = "Enter your plan above and this will tell you whether it fits.";
+  } else if(remaining < 0){
+    card.classList.add("over");
+    msg.className = "statusmsg over";
+    msg.textContent = `You're over by ${Math.abs(remaining)} day${Math.abs(remaining)===1?"":"s"}. Trim somewhere before you finalize.`;
+  } else if(remaining === 0){
+    card.classList.add("ok");
+    msg.className = "statusmsg ok";
+    msg.textContent = "Perfect — every available day is allocated.";
+  } else {
+    card.classList.add("ok");
+    msg.className = "statusmsg ok";
+    msg.textContent = `Fits, with ${remaining} day${remaining===1?"":"s"} still unallocated.`;
+  }
+}
+
+/* ---- reveal steps as they choose a subject ---- */
+$("subject").addEventListener("change", ()=>{
+  $("daysStep").style.display = "";
+  $("tableStep").style.display = "";
+  buildTable();
+  $("daysStep").scrollIntoView({behavior:"smooth", block:"start"});
+});
+$("totalDays").addEventListener("input", recalc);
+
+/* ---- validation shared by both buttons ---- */
+function validate(){
+  const email = $("email").value.trim();
+  const subj = $("subject").value;
+  if(!subj){ return "Choose your course first."; }
+  if(!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ return "Enter a valid email so you get your copy."; }
+  return "";
+}
+
+/* ---- build the CSV the teacher downloads ---- */
+function buildCSV(){
+  const subj = $("subject").value;
+  const total = parseInt($("totalDays").value)||0;
+  const teacher = $("teacher").value.trim();
+  const school = $("school").value.trim();
+  const email = $("email").value.trim();
+  let planned = 0; rows.forEach(r=>planned += parseInt(r.planInput.value)||0);
+
+  const q = s => `"${String(s).replace(/"/g,'""')}"`;
+  let out = [];
+  out.push([q("AP Science Pacing Guide"),"","","","",""].join(","));
+  out.push([q("Course"),q(subj)].join(","));
+  out.push([q("Teacher"),q(teacher)].join(","));
+  out.push([q("School"),q(school)].join(","));
+  out.push([q("Email"),q(email)].join(","));
+  out.push([q("Total available teaching days"),total].join(","));
+  out.push("");
+  out.push(["Unit","Exam weight","Min days","Max days","Your plan","Notes"].map(q).join(","));
+  rows.forEach(r=>{
+    const weight = r.overhead? "" : `${Math.round(r.lo*100)}-${Math.round(r.hi*100)}%`;
+    const mn = r.overhead? "" : Math.round(r.lo*total);
+    const mx = r.overhead? "" : Math.round(r.hi*total);
+    const plan = r.planInput.value||"";
+    const note = r.noteInput.value||"";
+    out.push([r.label,weight,mn,mx,plan,note].map(q).join(","));
+  });
+  out.push("");
+  out.push([q("Total planned"),"","","",planned].join(","));
+  out.push([q("Days remaining"),"","","",total-planned].join(","));
+  return out.join("\r\n");
+}
+
+/* ---- one-line plan summary for the Form ---- */
+function buildPlanText(){
+  const total = parseInt($("totalDays").value)||0;
+  let parts = [];
+  rows.forEach(r=>{
+    const v = r.planInput.value;
+    if(v){ let s = `${r.label}: ${v}d`; if(r.noteInput.value) s+=` (${r.noteInput.value})`; parts.push(s); }
+  });
+  let planned = 0; rows.forEach(r=>planned += parseInt(r.planInput.value)||0);
+  return `TOTAL DAYS: ${total} | PLANNED: ${planned} | REMAINING: ${total-planned}\n` + parts.join("\n");
+}
+
+function download(){
+  const err = validate();
+  $("errMsg").textContent = err;
+  if(err) return;
+  const subj = $("subject").value.replace(/[^A-Za-z0-9]+/g,"_");
+  const blob = new Blob([buildCSV()], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Pacing_Guide_${subj}.csv`;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function submitToForm(){
+  const err = validate();
+  $("errMsg").textContent = err;
+  if(err) return;
+  if(FORM_CONFIG.formActionUrl.indexOf("PASTE") === 0){
+    $("errMsg").textContent = "The submit link isn't connected yet — download your copy and email it to your content manager for now.";
+    return;
+  }
+  const e = FORM_CONFIG.entry;
+  const p = new URLSearchParams();
+  p.set(e.teacher, $("teacher").value.trim());
+  p.set(e.email, $("email").value.trim());
+  p.set(e.school, $("school").value.trim());
+  p.set(e.subject, $("subject").value);
+  p.set(e.totalDays, parseInt($("totalDays").value)||0);
+  p.set(e.plan, buildPlanText());
+  const base = FORM_CONFIG.formActionUrl.replace(/\/viewform.*$/,"/viewform");
+  window.open(base + "?usp=pp_url&" + p.toString(), "_blank");
+}
+
+$("downloadBtn").addEventListener("click", download);
+$("submitBtn").addEventListener("click", submitToForm);
+</script>
+</body>
+</html>
